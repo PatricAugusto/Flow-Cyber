@@ -1,0 +1,148 @@
+# Flow Cyber
+
+Flow Cyber é um workspace local para organizar, acompanhar e conectar pesquisas de cibersegurança. A aplicação transforma iniciativas em cards visuais, permite acompanhar o avanço por etapas e relacionar descobertas em mapas mentais.
+
+A ideia central é reunir em um único fluxo:
+
+- **Gestão de pesquisas** em quadros Kanban;
+- **Visualização do progresso** por backlog, andamento, revisão e conclusão;
+- **Organização por contexto** com múltiplos quadros;
+- **Exploração de relações** entre assuntos, evidências e hipóteses em mapas mentais;
+- **Registro colaborativo** por comentários e anexos;
+- **Busca rápida** e notificações locais sobre alterações.
+
+## Funcionalidades
+
+- Criar, editar, mover e excluir pesquisas;
+- Definir responsável, prioridade, prazo e tags;
+- Arrastar cards entre as etapas do Kanban;
+- Criar e alternar entre quadros;
+- Criar mapas mentais com nós, conexões, detalhes e diversos mapas por quadro;
+- Adicionar comentários e anexar arquivos de até 10 MB;
+- Baixar e remover anexos;
+- Buscar pesquisas por título, descrição, responsável ou tags;
+- Receber notificações locais para criação, edição, mudança de status e exclusão.
+
+## Tecnologias
+
+- React 19
+- Vite 8
+- styled-components
+- @dnd-kit
+- Express 5
+- SQLite 3
+- Multer
+- dotenv
+- CORS
+
+## Requisitos
+
+- Node.js `20.19+` ou `22.12+`
+- npm
+- Windows, macOS ou Linux
+
+## Como executar
+
+Na raiz do projeto:
+
+```bash
+npm install
+npm run dev
+```
+
+O comando inicia simultaneamente:
+
+- API: `http://localhost:3001`
+- Interface web: `http://localhost:5173`
+
+Abra `http://localhost:5173` no navegador.
+
+Para verificar se a API está disponível:
+
+```text
+http://localhost:3001/api/health
+```
+
+Resposta esperada:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+## Configuração
+
+As configurações locais ficam no arquivo `.env`, que não é versionado:
+
+```env
+PORT=3001
+FRONTEND_URL=http://localhost:5173
+```
+
+- `PORT`: porta da API Express;
+- `FRONTEND_URL`: origem autorizada pelo CORS para a interface web.
+
+O frontend usa o proxy do Vite para encaminhar requisições `/api` à porta `3001`.
+
+## Dados locais
+
+Os dados são persistidos automaticamente no SQLite:
+
+- Banco: `data/flow-cyber.sqlite`
+- Anexos: `data/uploads/`
+- Arquivos temporários do SQLite: `data/flow-cyber.sqlite-shm` e `data/flow-cyber.sqlite-wal`
+
+Na primeira inicialização, a aplicação cria as tabelas necessárias, um quadro principal e uma pesquisa de exemplo.
+
+Os arquivos em `data/` são ignorados pelo Git. Para iniciar com dados vazios, pare a aplicação e remova o banco SQLite e os arquivos de anexos dentro de `data/`. A próxima execução recriará o banco e os dados iniciais.
+
+> Atenção: a exclusão do banco remove permanentemente os quadros, pesquisas, mapas mentais, comentários e referências aos anexos do ambiente local.
+
+## Comandos disponíveis
+
+```bash
+npm run dev      # Inicia API e frontend em modo de desenvolvimento
+npm run server   # Inicia somente a API com reinicialização automática
+npm start        # Inicia somente a API
+npm run build    # Gera a versão de produção em dist/
+npm run preview  # Serve localmente o build de produção
+npm run lint     # Executa a análise de código Oxlint
+```
+
+## Estrutura principal
+
+```text
+src/
+  components/      Interface, quadros, modais e mapas mentais
+  hooks/           Estado e integração dos recursos
+  services/        Chamadas à API
+  styles/          Estilos da interface
+  constants/       Configuração das etapas do Kanban
+server/
+  controllers/     Regras das rotas HTTP
+  repositories/    Operações de persistência
+  db.js            Inicialização e acesso ao SQLite
+  routes.js        Registro dos endpoints
+data/              Banco e anexos locais
+```
+
+## API
+
+Principais endpoints disponíveis:
+
+| Método | Endpoint | Uso |
+| --- | --- | --- |
+| `GET` | `/api/health` | Estado da API |
+| `GET`, `POST` | `/api/boards` | Listar ou criar quadros |
+| `DELETE` | `/api/boards/:id` | Excluir quadro |
+| `GET`, `POST` | `/api/researches` | Listar ou criar pesquisas |
+| `PATCH` | `/api/researches/:id` | Atualizar pesquisa |
+| `DELETE` | `/api/researches/:id` | Excluir pesquisa |
+| `GET`, `POST` | `/api/mind-maps/boards/:boardId` | Listar ou criar mapas |
+| `PUT`, `DELETE` | `/api/mind-maps/:id` | Salvar ou excluir mapa |
+| `GET` | `/api/researches/:researchId/activity` | Consultar comentários e anexos |
+| `POST` | `/api/researches/:researchId/comments` | Adicionar comentário |
+| `DELETE` | `/api/researches/comments/:commentId` | Remover comentário |
+| `POST` | `/api/researches/:researchId/attachments` | Enviar anexo |
+| `DELETE` | `/api/researches/attachments/:attachmentId` | Remover anexo |

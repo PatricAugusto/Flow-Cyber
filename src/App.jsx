@@ -1,0 +1,255 @@
+import { useEffect, useMemo, useState } from 'react'
+import { GlobalStyle } from './styles/globalStyles'
+import { KanbanBoard } from './components/KanbanBoard'
+import { ResearchModal } from './components/ResearchModal'
+import { useResearches } from './hooks/useResearches'
+import { useBoards } from './hooks/useBoards'
+import { BoardDrawer } from './components/BoardDrawer'
+import { SearchPanel } from './components/SearchPanel'
+import { NotificationPanel } from './components/NotificationPanel'
+import { FluidBackground } from './components/FluidBackground'
+import { MindMap } from './components/MindMap'
+import {
+  AddButton,
+  Avatar,
+  Brand,
+  Content,
+  ErrorMessage,
+  NavButton,
+  NavLabel,
+  NotificationBadge,
+  Shell,
+  Shield,
+  SideActions,
+  SideNav,
+  Subtitle,
+  Title,
+  TitleRow,
+} from './styles/appStyles'
+
+export default function App() {
+  const [modalCard, setModalCard] = useState(undefined)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [activeView, setActiveView] = useState('kanban')
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [notifications, setNotifications] = useState([
+    {
+      id: 1,
+      title: 'Pesquisas prontas para acompanhamento',
+      message: 'Cards de prioridade alta podem exigir atenção.',
+      read: false,
+    },
+  ])
+  const { boards, activeBoardId, setActiveBoardId, addBoard, removeBoard, loading: boardsLoading, error: boardsError } = useBoards()
+  const { researches, loading, error, addResearch, editResearch, moveResearch, removeResearch } = useResearches(activeBoardId)
+
+  const filteredResearches = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    if (!query) return researches
+
+    return researches.filter((research) =>
+      [research.title, research.description, research.assignee, ...(research.tags || [])]
+        .join(' ')
+        .toLowerCase()
+        .includes(query),
+    )
+  }, [researches, searchQuery])
+
+  const unreadCount = notifications.filter((notification) => !notification.read).length
+
+  useEffect(() => {
+    function openSearchShortcut(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen(true)
+        setNotificationsOpen(false)
+        setDrawerOpen(false)
+      }
+    }
+    window.addEventListener('keydown', openSearchShortcut)
+    return () => window.removeEventListener('keydown', openSearchShortcut)
+  }, [])
+
+  function openCreateModal() {
+    setModalCard(undefined)
+    setModalOpen(true)
+  }
+
+  function openEditModal(card) {
+    setModalCard(card)
+    setModalOpen(true)
+  }
+
+  async function saveResearch(payload) {
+    if (modalCard) {
+      await editResearch(modalCard.id, payload)
+      addNotification('Pesquisa atualizada', `${payload.title} foi atualizado.`)
+      return
+    }
+    await addResearch({ ...payload, board_id: activeBoardId })
+    addNotification('Nova pesquisa criada', `${payload.title} foi adicionada ao quadro.`)
+  }
+
+  function addNotification(title, message) {
+    setNotifications((current) => [
+      {
+        id: Date.now(),
+        title,
+        message,
+        read: false,
+      },
+      ...current,
+    ])
+  }
+
+  async function handleMove(cardId, status) {
+    const card = researches.find((research) => research.id === cardId)
+    await moveResearch(cardId, status)
+    if (card) {
+      addNotification('Status atualizado', `${card.title} foi movida para outra etapa.`)
+    }
+  }
+
+  function markNotificationRead(id) {
+    setNotifications((current) => current.map((notification) =>
+      notification.id === id ? { ...notification, read: true } : notification,
+    ))
+  }
+
+  function markAllNotificationsRead() {
+    setNotifications((current) => current.map((notification) => ({
+      ...notification,
+      read: true,
+    })))
+  }
+
+  return (
+    <>
+      <GlobalStyle />
+      <FluidBackground />
+      <Shell>
+        <SideNav aria-label="Navegação principal">
+          <Brand><Shield title="Flow Cyber">F</Shield></Brand>
+          <SideActions>
+            <NavButton
+              type="button"
+              onClick={() => {
+                setDrawerOpen(true)
+                setSearchOpen(false)
+                setNotificationsOpen(false)
+              }}
+              aria-label="Abrir meus quadros"
+            >
+              ▦
+              <NavLabel>Quadros</NavLabel>
+            </NavButton>
+            <NavButton
+              type="button"
+              aria-label="Mapa mental"
+              aria-pressed={activeView === 'mindmap'}
+              onClick={() => setActiveView((current) => current === 'kanban' ? 'mindmap' : 'kanban')}
+            >
+              ◇
+              <NavLabel>{activeView === 'kanban' ? 'Mapa mental' : 'Kanban'}</NavLabel>
+            </NavButton>
+            <NavButton
+              type="button"
+              aria-label="Buscar"
+              onClick={() => {
+                setSearchOpen(true)
+                setNotificationsOpen(false)
+                setDrawerOpen(false)
+              }}
+            >
+              ⌕
+              <NavLabel>Buscar</NavLabel>
+            </NavButton>
+            <NavButton
+              type="button"
+              aria-label="Notificações"
+              onClick={() => {
+                setNotificationsOpen(true)
+                setSearchOpen(false)
+                setDrawerOpen(false)
+              }}
+            >
+              ◦
+              {unreadCount > 0 && <NotificationBadge>{unreadCount > 99 ? '99+' : unreadCount}</NotificationBadge>}
+              <NavLabel>Notificações</NavLabel>
+            </NavButton>
+          </SideActions>
+          <Avatar title="Workspace pessoal">P</Avatar>
+        </SideNav>
+        <Content>
+          <TitleRow>
+            <div>
+              <Title>{activeView === 'kanban' ? 'Pesquisas' : 'Mapa mental'}</Title>
+              <Subtitle>
+                {boards.find((board) => board.id === activeBoardId)?.name || 'Organize e acompanhe as iniciativas de cibersegurança.'}
+              </Subtitle>
+            </div>
+            {activeView === 'kanban' && (
+              <AddButton type="button" onClick={openCreateModal}>+ Nova pesquisa</AddButton>
+            )}
+          </TitleRow>
+          {error && <ErrorMessage>{error}</ErrorMessage>}
+          {boardsError && <ErrorMessage>{boardsError}</ErrorMessage>}
+          {boardsLoading || (activeView === 'kanban' && loading) ? (
+            <Subtitle>Carregando pesquisas...</Subtitle>
+          ) : activeView === 'mindmap' ? (
+            <MindMap boardId={activeBoardId} />
+          ) : (
+            <KanbanBoard
+              researches={researches}
+              onOpen={openEditModal}
+              onMove={handleMove}
+              onDelete={async (card) => {
+                if (!window.confirm(`Excluir a pesquisa "${card.title}"?`)) return
+                await removeResearch(card.id)
+                addNotification('Pesquisa excluída', `${card.title} foi removida do quadro.`)
+              }}
+            />
+          )}
+        </Content>
+        {modalOpen && (
+          <ResearchModal
+            card={modalCard}
+            onClose={() => setModalOpen(false)}
+            onSave={saveResearch}
+          />
+        )}
+        {drawerOpen && (
+          <BoardDrawer
+            boards={boards}
+            activeBoardId={activeBoardId}
+            onSelect={setActiveBoardId}
+            onCreate={addBoard}
+            onDelete={removeBoard}
+            onClose={() => setDrawerOpen(false)}
+          />
+        )}
+        {searchOpen && (
+          <SearchPanel
+            researches={filteredResearches}
+            query={searchQuery}
+            onQueryChange={setSearchQuery}
+            onOpenCard={openEditModal}
+            onClose={() => setSearchOpen(false)}
+          />
+        )}
+        {notificationsOpen && (
+          <NotificationPanel
+            notifications={notifications}
+            onMarkRead={markNotificationRead}
+            onMarkAllRead={markAllNotificationsRead}
+            onClose={() => setNotificationsOpen(false)}
+          />
+        )}
+      </Shell>
+    </>
+  )
+}
+
