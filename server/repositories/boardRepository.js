@@ -26,6 +26,8 @@ export const boardRepository = {
   },
 
   async delete(id) {
+    await run('DELETE FROM notes WHERE board_id = ?', [id])
+    await run('DELETE FROM mind_maps WHERE board_id = ?', [id])
     await run('DELETE FROM researches WHERE board_id = ?', [id])
     const result = await run('DELETE FROM boards WHERE id = ?', [id])
     return result.changes > 0

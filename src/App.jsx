@@ -9,6 +9,7 @@ import { SearchPanel } from './components/SearchPanel'
 import { NotificationPanel } from './components/NotificationPanel'
 import { FluidBackground } from './components/FluidBackground'
 import { MindMap } from './components/MindMap'
+import { NotesBoard } from './components/NotesBoard'
 import {
   AddButton,
   Avatar,
@@ -150,10 +151,19 @@ export default function App() {
               type="button"
               aria-label="Mapa mental"
               aria-pressed={activeView === 'mindmap'}
-              onClick={() => setActiveView((current) => current === 'kanban' ? 'mindmap' : 'kanban')}
+              onClick={() => setActiveView('mindmap')}
             >
               ◇
-              <NavLabel>{activeView === 'kanban' ? 'Mapa mental' : 'Kanban'}</NavLabel>
+              <NavLabel>Mapa mental</NavLabel>
+            </NavButton>
+            <NavButton
+              type="button"
+              aria-label="Bloco de notas"
+              aria-pressed={activeView === 'notes'}
+              onClick={() => setActiveView('notes')}
+            >
+              □
+              <NavLabel>Notas</NavLabel>
             </NavButton>
             <NavButton
               type="button"
@@ -186,7 +196,13 @@ export default function App() {
         <Content>
           <TitleRow>
             <div>
-              <Title>{activeView === 'kanban' ? 'Pesquisas' : 'Mapa mental'}</Title>
+              <Title>
+                {activeView === 'kanban'
+                  ? 'Pesquisas'
+                  : activeView === 'mindmap'
+                    ? 'Mapa mental'
+                    : 'Bloco de notas'}
+              </Title>
               <Subtitle>
                 {boards.find((board) => board.id === activeBoardId)?.name || 'Organize e acompanhe as iniciativas de cibersegurança.'}
               </Subtitle>
@@ -201,6 +217,8 @@ export default function App() {
             <Subtitle>Carregando pesquisas...</Subtitle>
           ) : activeView === 'mindmap' ? (
             <MindMap boardId={activeBoardId} />
+          ) : activeView === 'notes' ? (
+            <NotesBoard boardId={activeBoardId} />
           ) : (
             <KanbanBoard
               researches={researches}

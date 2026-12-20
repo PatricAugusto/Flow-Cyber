@@ -75,6 +75,18 @@ export function initializeDatabase() {
         FOREIGN KEY (research_id) REFERENCES researches(id) ON DELETE CASCADE
       )
     `)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        board_id INTEGER NOT NULL,
+        title TEXT NOT NULL DEFAULT '',
+        content TEXT NOT NULL DEFAULT '',
+        color TEXT NOT NULL DEFAULT 'yellow',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE
+      )
+    `)
     db.all('PRAGMA table_info(mind_maps)', (_error, columns) => {
       if (!columns?.some((column) => column.name === 'name')) {
         db.serialize(() => {

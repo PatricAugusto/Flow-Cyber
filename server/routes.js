@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import multer from 'multer'
 import { researchActivityController } from './controllers/researchActivityController.js'
+import { noteController } from './controllers/noteController.js'
 
 const uploadDirectory = path.resolve(process.cwd(), 'data', 'uploads')
 fs.mkdirSync(uploadDirectory, { recursive: true })
@@ -47,6 +48,11 @@ export function registerRoutes(app) {
   app.get('/api/boards', boardController.list)
   app.post('/api/boards', boardController.create)
   app.delete('/api/boards/:id', boardController.remove)
+
+  app.get('/api/notes', noteController.list)
+  app.post('/api/notes', noteController.create)
+  app.patch('/api/notes/:id', noteController.update)
+  app.delete('/api/notes/:id', noteController.remove)
 
   app.get('/api/mind-maps/boards/:boardId', mindMapController.list)
   app.post('/api/mind-maps/boards/:boardId', mindMapController.create)

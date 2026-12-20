@@ -8,6 +8,7 @@ A ideia central é reunir em um único fluxo:
 - **Visualização do progresso** por backlog, andamento, revisão e conclusão;
 - **Organização por contexto** com múltiplos quadros;
 - **Exploração de relações** entre assuntos, evidências e hipóteses em mapas mentais;
+- **Anotações pontuais** em notas rápidas no estilo post-it;
 - **Registro colaborativo** por comentários e anexos;
 - **Busca rápida** e notificações locais sobre alterações.
 
@@ -18,6 +19,7 @@ A ideia central é reunir em um único fluxo:
 - Arrastar cards entre as etapas do Kanban;
 - Criar e alternar entre quadros;
 - Criar mapas mentais com nós, conexões, detalhes e diversos mapas por quadro;
+- Criar notas rápidas no estilo post-it com título, texto e cores;
 - Adicionar comentários e anexar arquivos de até 10 MB;
 - Baixar e remover anexos;
 - Buscar pesquisas por título, descrição, responsável ou tags;
