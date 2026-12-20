@@ -35,6 +35,7 @@ export function MindMap({ boardId }) {
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 })
   const [panning, setPanning] = useState(false)
   const [draggingId, setDraggingId] = useState(null)
+  const [readingCard, setReadingCard] = useState(false)
   const [nodeSizes, setNodeSizes] = useState({})
   const dragRef = useRef(null)
   const canvasRef = useRef(null)
@@ -323,6 +324,8 @@ export function MindMap({ boardId }) {
         edges={edges}
         onChange={updateSelected}
         onDelete={deleteSelected}
+        readingCard={readingCard}
+        onReadingCardChange={setReadingCard}
       />
       <MindMapZoomControls
         zoom={zoom}
@@ -375,6 +378,10 @@ export function MindMap({ boardId }) {
             connecting={connecting}
             dragging={draggingId === node.id}
             onPointerDown={handleNodePointerDown}
+            onOpenDetails={() => {
+              setSelectedId(node.id)
+              setReadingCard(true)
+            }}
             onSizeChange={(id, width, height) => {
               setNodeSizes((current) => {
                 if (current[id]?.width === width && current[id]?.height === height) return current

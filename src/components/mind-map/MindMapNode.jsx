@@ -2,7 +2,15 @@ import { Node, NodeText, NodeTitle } from '../../styles/mindMapStyles'
 import { useEffect, useRef } from 'react'
 import { MindMapTooltip } from './MindMapTooltip'
 
-export function MindMapNode({ node, selected, connecting = false, dragging = false, onPointerDown, onSizeChange }) {
+export function MindMapNode({
+  node,
+  selected,
+  connecting = false,
+  dragging = false,
+  onPointerDown,
+  onOpenDetails,
+  onSizeChange,
+}) {
   const nodeRef = useRef(null)
 
   useEffect(() => {
@@ -31,6 +39,10 @@ export function MindMapNode({ node, selected, connecting = false, dragging = fal
       aria-label={`${node.title}${node.description ? `. ${node.description}` : ''}`}
       style={{ left: node.x, top: node.y }}
       onPointerDown={(event) => onPointerDown(event, node)}
+      onDoubleClick={(event) => {
+        event.stopPropagation()
+        onOpenDetails?.()
+      }}
     >
       <NodeTitle>{node.title}</NodeTitle>
       <NodeText>{node.description}</NodeText>

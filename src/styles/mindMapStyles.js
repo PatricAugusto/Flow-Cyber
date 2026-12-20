@@ -266,6 +266,10 @@ export const TextArea = styled.textarea`
   background: ${({ theme }) => theme.colors.bg.canvas};
   color: ${({ theme }) => theme.colors.text.primary};
   padding: 9px 10px;
+
+  &[readonly] {
+    cursor: pointer;
+  }
 `
 
 export const DangerButton = styled.button`
