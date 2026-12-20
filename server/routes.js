@@ -1,26 +1,11 @@
 import { researchController } from './controllers/researchController.js'
 import { boardController } from './controllers/boardController.js'
 import { mindMapController } from './controllers/mindMapController.js'
-import fs from 'node:fs'
-import path from 'node:path'
 import multer from 'multer'
 import { researchActivityController } from './controllers/researchActivityController.js'
 import { noteController } from './controllers/noteController.js'
 
-const uploadDirectory = path.resolve(process.cwd(), 'data', 'uploads')
-fs.mkdirSync(uploadDirectory, { recursive: true })
-
-const storage = multer.diskStorage({
-  destination: (_request, _file, callback) => callback(null, uploadDirectory),
-  filename: (_request, file, callback) => {
-    const extension = path.extname(file.originalname).replace(/[^a-zA-Z0-9.]/g, '')
-    callback(null, `${Date.now()}-${cryptoRandomHex()}${extension}`)
-  },
-})
-
-function cryptoRandomHex() {
-  return Math.random().toString(36).slice(2, 10)
-}
+const storage = multer.memoryStorage()
 
 const upload = multer({
   storage,
@@ -74,12 +59,11 @@ export function registerRoutes(app) {
         all('SELECT * FROM research_attachments WHERE id = ?', [Number(request.params.attachmentId)]),
       )
       if (!attachment) return response.status(404).json({ error: 'Anexo não encontrado.' })
-
-      const filePath = path.join(uploadDirectory, attachment.stored_name)
-      if (!fs.existsSync(filePath)) return response.status(404).json({ error: 'Arquivo não encontrado.' })
+      if (!attachment.attachment_data) return response.status(404).json({ error: 'Arquivo não encontrado.' })
 
       response.setHeader('Content-Disposition', `attachment; filename="${attachment.original_name}"`)
-      response.sendFile(filePath)
+      if (attachment.mime_type) response.setHeader('Content-Type', attachment.mime_type)
+      response.send(Buffer.from(attachment.attachment_data, 'base64'))
     } catch (error) {
       next(error)
     }

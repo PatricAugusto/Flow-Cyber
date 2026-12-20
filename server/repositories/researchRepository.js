@@ -1,6 +1,4 @@
 import { all, run } from '../db.js'
-import fs from 'node:fs'
-import path from 'node:path'
 
 function serialize(row) {
   if (!row) return null
@@ -57,14 +55,6 @@ export const researchRepository = {
   },
 
   async delete(id) {
-    const attachments = await all(
-      'SELECT stored_name FROM research_attachments WHERE research_id = ?',
-      [id],
-    )
-    for (const attachment of attachments) {
-      const filePath = path.resolve(process.cwd(), 'data', 'uploads', attachment.stored_name)
-      if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
-    }
     const result = await run('DELETE FROM researches WHERE id = ?', [id])
     return result.changes > 0
   },

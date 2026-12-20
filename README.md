@@ -101,6 +101,44 @@ Os arquivos em `data/` são ignorados pelo Git. Para iniciar com dados vazios, p
 
 > Atenção: a exclusão do banco remove permanentemente os quadros, pesquisas, mapas mentais, comentários e referências aos anexos do ambiente local.
 
+## Deploy na Vercel
+
+A aplicação usa uma função serverless para a API e Turso/LibSQL como banco persistente em produção.
+
+Configure as seguintes variáveis no projeto da Vercel:
+
+```env
+TURSO_DATABASE_URL=libsql://seu-banco.turso.io
+TURSO_AUTH_TOKEN=seu-token
+```
+
+O projeto já inclui `vercel.json` e `api/index.js`. O frontend será publicado pelo Vite e as rotas `/api/*` serão encaminhadas para a função Express.
+
+### CI/CD com GitHub Actions
+
+O repositório inclui workflows em `.github/workflows/`:
+
+- `ci.yml`: executa lint e build em pull requests e pushes;
+- `deploy.yml`: cria preview em pull requests e produção no push para `main`.
+
+Configure estes secrets no GitHub em **Settings → Secrets and variables → Actions**:
+
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_PROJECT_ID`
+
+Configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` diretamente nas variáveis de ambiente da Vercel, para Development, Preview e Production.
+
+No Turso, crie o banco e gere um token antes do primeiro deploy:
+
+```bash
+turso db create flow-cyber
+turso db show flow-cyber
+turso db tokens create flow-cyber
+```
+
+Depois, conecte o repositório GitHub à Vercel ou mantenha o deploy automatizado pelo workflow. Pushes em `main` acionam validação e deploy de produção; pull requests acionam validação e preview.
+
 ## Comandos disponíveis
 
 ```bash

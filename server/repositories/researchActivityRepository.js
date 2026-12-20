@@ -1,5 +1,3 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import { all, run } from '../db.js'
 
 export const researchActivityRepository = {
@@ -38,11 +36,14 @@ export const researchActivityRepository = {
   },
 
   async addAttachment(researchId, file) {
+    const extension = file.originalname.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || 'bin'
+    const storedName = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${extension}`
+    const attachmentData = file.buffer?.toString('base64') || ''
     const result = await run(
       `INSERT INTO research_attachments
-       (research_id, original_name, stored_name, mime_type, size_bytes)
-       VALUES (?, ?, ?, ?, ?)`,
-      [researchId, file.originalname, file.filename, file.mimetype, file.size],
+       (research_id, original_name, stored_name, mime_type, size_bytes, attachment_data)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [researchId, file.originalname, storedName, file.mimetype, file.size, attachmentData],
     )
     const [attachment] = await all(
       'SELECT * FROM research_attachments WHERE id = ?',
@@ -59,9 +60,6 @@ export const researchActivityRepository = {
     if (!attachment) return false
 
     await run('DELETE FROM research_attachments WHERE id = ?', [attachmentId])
-    const uploadDirectory = path.resolve(process.cwd(), 'data', 'uploads')
-    const filePath = path.join(uploadDirectory, attachment.stored_name)
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
     return true
   },
 }
