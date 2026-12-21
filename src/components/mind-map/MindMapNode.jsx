@@ -1,9 +1,12 @@
 import { Node, NodeText, NodeTitle } from '../../styles/mindMapStyles'
 import { useEffect, useRef } from 'react'
+import { useTheme } from 'styled-components'
+import { getLevelColor } from '../../utils/mindMapLevels'
 import { MindMapTooltip } from './MindMapTooltip'
 
 export function MindMapNode({
   node,
+  level,
   selected,
   connecting = false,
   dragging = false,
@@ -12,14 +15,15 @@ export function MindMapNode({
   onSizeChange,
 }) {
   const nodeRef = useRef(null)
+  const theme = useTheme()
 
   useEffect(() => {
     if (!nodeRef.current || !onSizeChange) return
 
     const element = nodeRef.current
     const reportSize = () => {
-      const rect = element.getBoundingClientRect()
-      onSizeChange(node.id, rect.width, rect.height)
+      // offset* ignora o zoom aplicado ao Canvas
+      onSizeChange(node.id, element.offsetWidth, element.offsetHeight)
     }
 
     reportSize()
@@ -31,6 +35,7 @@ export function MindMapNode({
   return (
     <Node
       ref={nodeRef}
+      $color={getLevelColor(theme, level)}
       $selected={selected}
       $connecting={connecting}
       $dragging={dragging}

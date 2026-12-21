@@ -58,6 +58,8 @@ export const theme = {
       tint: 'rgba(77, 163, 255, 0.12)',
       border: 'rgba(77, 163, 255, 0.32)',
     },
+    // Mapa mental: uma cor por nível (pai, filho, neto...); repete após a última.
+    mindMapLevels: ['#FFC857', '#4DA3FF', '#FF7AC6', '#3DDC97', '#9B8CFF', '#FF7A4D'],
     glass: {
       fill: 'rgba(255, 255, 255, 0.04)',
       fillHover: 'rgba(255, 255, 255, 0.07)',

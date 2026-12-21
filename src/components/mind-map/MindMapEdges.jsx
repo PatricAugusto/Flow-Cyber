@@ -1,6 +1,9 @@
+import { useTheme } from 'styled-components'
+import { getLevelColor } from '../../utils/mindMapLevels'
 import { EdgeLayer } from '../../styles/mindMapStyles'
 
-export function MindMapEdges({ nodes, edges }) {
+export function MindMapEdges({ nodes, edges, levels }) {
+  const theme = useTheme()
   const childrenByParent = edges.reduce((groups, edge) => {
     if (!groups[edge.source]) groups[edge.source] = []
     groups[edge.source].push(edge)
@@ -38,17 +41,20 @@ export function MindMapEdges({ nodes, edges }) {
           ? `M ${startX} ${sy} L ${firstBendX} ${sy} L ${firstBendX} ${midY} L ${secondBendX} ${midY} L ${secondBendX} ${ty} L ${endX} ${ty}`
           : `M ${sx} ${sy} L ${sx} ${midY} L ${tx} ${midY} L ${tx} ${ty}`
 
+        const sourceColor = getLevelColor(theme, levels[source.id])
+        const targetColor = getLevelColor(theme, levels[target.id])
+
         return (
           <g key={edge.id}>
             <path
               d={path}
-              stroke="#8FA0B5"
-              strokeOpacity="0.42"
-              strokeWidth="1.5"
+              stroke={sourceColor}
+              strokeOpacity="0.6"
+              strokeWidth="2"
               fill="none"
             />
-            <circle cx={startX} cy={sy} r="2.5" fill="#2EF2C8" fillOpacity="0.8" />
-            <circle cx={endX} cy={ty} r="2.5" fill="#8FA0B5" fillOpacity="0.8" />
+            <circle cx={startX} cy={sy} r="3" fill={sourceColor} />
+            <circle cx={endX} cy={ty} r="3" fill={targetColor} />
           </g>
         )
       })}

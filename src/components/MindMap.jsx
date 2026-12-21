@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMindMap } from '../hooks/useMindMap'
+import { CHILD_GAP_X, CHILD_GAP_Y, MAP_BOUNDS, clamp } from '../constants/mindMap'
+import { getNodeLevels } from '../utils/mindMapLevels'
 import {
   Canvas,
   SubtitleFallback,
+  Viewport,
   Workspace,
 } from '../styles/mindMapStyles'
 import { MindMapToolbar } from './mind-map/MindMapToolbar'
@@ -11,6 +14,7 @@ import { MindMapInspector } from './mind-map/MindMapInspector'
 import { MindMapZoomControls } from './mind-map/MindMapZoomControls'
 import { MindMapNode } from './mind-map/MindMapNode'
 import { MindMapEdges } from './mind-map/MindMapEdges'
+import { MindMapLegend } from './mind-map/MindMapLegend'
 
 export function MindMap({ boardId }) {
   const {
@@ -41,6 +45,7 @@ export function MindMap({ boardId }) {
   const canvasRef = useRef(null)
   const connectionSourceRef = useRef(null)
   const panRef = useRef(null)
+  const levels = useMemo(() => getNodeLevels(nodes, edges), [nodes, edges])
 
   useEffect(() => {
     function closeInspector(event) {
@@ -73,8 +78,8 @@ export function MindMap({ boardId }) {
 
     const baseX = referenceNode?.x ?? 960
     const baseY = referenceNode?.y ?? 800
-    const x = Math.max(120, Math.min(1800, baseX + 220))
-    const y = Math.max(80, Math.min(2320, baseY + siblings.length * 110))
+    const x = clamp(baseX + CHILD_GAP_X, MAP_BOUNDS.minX + 140, MAP_BOUNDS.maxX - 140)
+    const y = clamp(baseY + siblings.length * CHILD_GAP_Y, MAP_BOUNDS.minY + 80, MAP_BOUNDS.maxY - 80)
 
     const nextNodes = [
       ...nodes,
@@ -108,7 +113,6 @@ export function MindMap({ boardId }) {
     } else {
       setNodes(nextNodes)
     }
-    dragRef.current.lastNodes = nextNodes
     setSelectedId(id)
   }
 
@@ -237,8 +241,8 @@ export function MindMap({ boardId }) {
     const draggedNode = nodes.find((node) => node.id === drag.id)
     if (!draggedNode) return
 
-    const nextRootX = Math.max(marginX, Math.min(1920 - marginX, ((event.clientX - rect.left) - panOffset.x) / zoom - drag.offsetX))
-    const nextRootY = Math.max(marginY, Math.min(2400 - marginY, ((event.clientY - rect.top) - panOffset.y) / zoom - drag.offsetY))
+    const nextRootX = clamp(((event.clientX - rect.left) - panOffset.x) / zoom - drag.offsetX, MAP_BOUNDS.minX + marginX, MAP_BOUNDS.maxX - marginX)
+    const nextRootY = clamp(((event.clientY - rect.top) - panOffset.y) / zoom - drag.offsetY, MAP_BOUNDS.minY + marginY, MAP_BOUNDS.maxY - marginY)
     const deltaX = nextRootX - draggedNode.x
     const deltaY = nextRootY - draggedNode.y
     const descendantIds = getDescendantIds(drag.id)
@@ -246,8 +250,8 @@ export function MindMap({ boardId }) {
       descendantIds.has(node.id)
         ? {
             ...node,
-            x: Math.max(nodeSizes[node.id]?.width / 2 || marginX, Math.min(1920 - (nodeSizes[node.id]?.width / 2 || marginX), node.x + deltaX)),
-            y: Math.max(nodeSizes[node.id]?.height / 2 || marginY, Math.min(2400 - (nodeSizes[node.id]?.height / 2 || marginY), node.y + deltaY)),
+            x: clamp(node.x + deltaX, MAP_BOUNDS.minX + marginX, MAP_BOUNDS.maxX - marginX),
+            y: clamp(node.y + deltaY, MAP_BOUNDS.minY + marginY, MAP_BOUNDS.maxY - marginY),
           }
         : node,
     )
@@ -256,12 +260,6 @@ export function MindMap({ boardId }) {
   }
 
   function handlePointerUp() {
-    if (dragRef.current) {
-      const nextNodes = dragRef.current.lastNodes
-      if (nextNodes) {
-        setNodes(nextNodes)
-      }
-    }
     dragRef.current = null
     panRef.current = null
     setPanning(false)
@@ -335,15 +333,15 @@ export function MindMap({ boardId }) {
           setPanOffset({ x: 0, y: 0 })
         }}
       />
-      <Canvas
-        ref={canvasRef}
+      <MindMapLegend levels={levels} />
+      <Viewport
         $connecting={connecting}
         $panning={panning}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerDown={(event) => {
-          if (event.target === event.currentTarget) {
+          if (event.target === event.currentTarget || event.target === canvasRef.current) {
             setSelectedId(null)
             if (!connecting) {
               panRef.current = {
@@ -361,36 +359,42 @@ export function MindMap({ boardId }) {
           event.preventDefault()
           setZoom((current) => Math.max(0.05, Math.min(2.5, Number((current + (event.deltaY < 0 ? 0.1 : -0.1)).toFixed(2)))))
         }}
-        style={{
-          transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoom})`,
-          transformOrigin: 'center',
-        }}
       >
-        <MindMapEdges
-          nodes={nodes}
-          edges={edges}
-        />
-        {nodes.map((node) => (
-          <MindMapNode
-            key={node.id}
-            node={node}
-            selected={selectedId === node.id}
-            connecting={connecting}
-            dragging={draggingId === node.id}
-            onPointerDown={handleNodePointerDown}
-            onOpenDetails={() => {
-              setSelectedId(node.id)
-              setReadingCard(true)
-            }}
-            onSizeChange={(id, width, height) => {
-              setNodeSizes((current) => {
-                if (current[id]?.width === width && current[id]?.height === height) return current
-                return { ...current, [id]: { width, height } }
-              })
-            }}
+        <Canvas
+          ref={canvasRef}
+          style={{
+            transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoom})`,
+            transformOrigin: 'center',
+          }}
+        >
+          <MindMapEdges
+            nodes={nodes}
+            edges={edges}
+            levels={levels}
           />
-        ))}
-      </Canvas>
+          {nodes.map((node) => (
+            <MindMapNode
+              key={node.id}
+              node={node}
+              level={levels[node.id]}
+              selected={selectedId === node.id}
+              connecting={connecting}
+              dragging={draggingId === node.id}
+              onPointerDown={handleNodePointerDown}
+              onOpenDetails={() => {
+                setSelectedId(node.id)
+                setReadingCard(true)
+              }}
+              onSizeChange={(id, width, height) => {
+                setNodeSizes((current) => {
+                  if (current[id]?.width === width && current[id]?.height === height) return current
+                  return { ...current, [id]: { width, height } }
+                })
+              }}
+            />
+          ))}
+        </Canvas>
+      </Viewport>
     </Workspace>
   )
 }

@@ -109,6 +109,13 @@ export const ZoomLevel = styled.span`
   font-size: 11px;
 `
 
+export const Viewport = styled.div`
+  position: absolute;
+  inset: 0;
+  cursor: ${(p) => p.$connecting ? 'crosshair' : p.$panning ? 'grabbing' : 'grab'};
+  touch-action: none;
+`
+
 export const Canvas = styled.div`
   position: absolute;
   left: 50%;
@@ -117,8 +124,6 @@ export const Canvas = styled.div`
   height: 2400px;
   margin-left: -960px;
   margin-top: -1200px;
-  cursor: ${(p) => p.$connecting ? 'crosshair' : p.$panning ? 'grabbing' : 'grab'};
-  touch-action: none;
 `
 
 export const Node = styled.div`
@@ -130,11 +135,11 @@ export const Node = styled.div`
   min-height: 58px;
   padding: 12px 16px 12px 20px;
   transform: translate(-50%, -50%);
-  border: 1px solid ${(p) => p.$selected ? p.theme.colors.cyan[400] : p.theme.colors.line.strong};
+  border: 2px solid ${(p) => p.$color}${(p) => p.$selected ? '' : 'B3'};
   border-radius: 10px 18px 10px 18px;
-  background: ${(p) => p.$selected
-    ? `linear-gradient(135deg, ${p.theme.colors.cyan.tint}, ${p.theme.colors.bg.overlay} 58%, ${p.theme.colors.bg.elevated})`
-    : `linear-gradient(135deg, ${p.theme.colors.bg.overlay}, ${p.theme.colors.bg.surface} 62%, ${p.theme.colors.bg.elevated})`};
+  background:
+    linear-gradient(135deg, ${(p) => p.$color}${(p) => p.$selected ? '59' : '33'}, ${(p) => p.$color}14),
+    ${({ theme }) => theme.colors.bg.surface};
   user-select: none;
   touch-action: none;
   cursor: ${(p) => p.$connecting ? 'crosshair' : p.$dragging ? 'grabbing' : 'grab'};
@@ -143,7 +148,7 @@ export const Node = styled.div`
   justify-content: flex-start;
   gap: 8px;
   box-shadow: ${(p) => p.$selected
-    ? '0 12px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(140, 248, 227, 0.16)'
+    ? `0 0 0 3px ${p.theme.colors.bg.surface}, 0 0 0 5px ${p.theme.colors.text.strong}, 0 0 28px ${p.$color}80`
     : '0 12px 30px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(201, 214, 230, 0.08)'};
   @media (max-width: 620px) {
     max-width: 200px;
@@ -162,8 +167,7 @@ export const Node = styled.div`
     bottom: 11px;
     width: 3px;
     border-radius: 999px;
-    background: ${(p) => p.$selected ? p.theme.colors.cyan[400] : p.theme.colors.line.steel};
-    box-shadow: ${(p) => p.$selected ? '0 0 12px rgba(46, 242, 200, 0.46)' : 'none'};
+    background: ${(p) => p.$color};
   }
   &::after {
     content: '';
@@ -173,8 +177,7 @@ export const Node = styled.div`
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: ${(p) => p.$selected ? p.theme.colors.cyan[300] : p.theme.colors.line.strong};
-    box-shadow: ${(p) => p.$selected ? '0 0 8px rgba(46, 242, 200, 0.5)' : 'none'};
+    background: ${(p) => p.$color};
   }
 `
 
@@ -203,6 +206,37 @@ export const EdgeLayer = styled.svg`
   overflow: visible;
   z-index: 1;
   pointer-events: none;
+`
+
+export const Legend = styled.div`
+  position: absolute;
+  z-index: 4;
+  left: 14px;
+  top: 62px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid ${({ theme }) => theme.colors.line.subtle};
+  border-radius: 8px;
+  background: ${({ theme }) => theme.colors.bg.elevated};
+  pointer-events: none;
+  @media (max-width: 900px) { display: none; }
+`
+
+export const LegendItem = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-size: 11px;
+  &::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: ${(p) => p.$color};
+  }
 `
 
 export const Inspector = styled.aside`
