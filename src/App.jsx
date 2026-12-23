@@ -148,15 +148,24 @@ export default function App({ onLogout }) {
           <SideActions>
             <NavButton
               type="button"
+              aria-label="Kanban"
+              aria-pressed={activeView === 'kanban'}
+              onClick={() => setActiveView('kanban')}
+            >
+              ▦
+              <NavLabel>Kanban</NavLabel>
+            </NavButton>
+            <NavButton
+              type="button"
               onClick={() => {
                 setDrawerOpen(true)
                 setSearchOpen(false)
                 setNotificationsOpen(false)
               }}
-              aria-label="Abrir meus quadros"
+              aria-label="Trocar de quadro"
             >
-              ▦
-              <NavLabel>Quadros</NavLabel>
+              ☰
+              <NavLabel>Trocar quadro</NavLabel>
             </NavButton>
             <NavButton
               type="button"
@@ -267,7 +276,10 @@ export default function App({ onLogout }) {
           <BoardDrawer
             boards={boards}
             activeBoardId={activeBoardId}
-            onSelect={setActiveBoardId}
+            onSelect={(boardId) => {
+              setActiveBoardId(boardId)
+              setActiveView('kanban')
+            }}
             onCreate={addBoard}
             onDelete={removeBoard}
             onClose={() => setDrawerOpen(false)}

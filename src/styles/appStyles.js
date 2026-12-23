@@ -155,6 +155,11 @@ export const NavButton = styled(IconButton)`
   width: 52px;
   color: #bdc5cf;
   font-size: 17px;
+  &[aria-pressed='true'] {
+    border-color: rgba(69, 240, 184, 0.42);
+    background: rgba(69, 240, 184, 0.1);
+    color: #45f0b8;
+  }
   @media (max-width: 620px) { width: 44px; height: 44px; }
 `
 
