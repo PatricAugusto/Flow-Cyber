@@ -132,18 +132,10 @@ TURSO_AUTH_TOKEN=seu-token
 
 O projeto já inclui `vercel.json` e `api/index.js`. O frontend será publicado pelo Vite e as rotas `/api/*` serão encaminhadas para a função Express.
 
-### CI/CD com GitHub Actions
+### CI/CD
 
-O repositório inclui workflows em `.github/workflows/`:
-
-- `ci.yml`: executa lint e build em pull requests e pushes;
-- `deploy.yml`: cria preview em pull requests e produção no push para `main`.
-
-Configure estes secrets no GitHub em **Settings → Secrets and variables → Actions**:
-
-- `VERCEL_TOKEN`
-- `VERCEL_ORG_ID`
-- `VERCEL_PROJECT_ID`
+- `.github/workflows/ci.yml`: o GitHub Actions executa lint e build em pull requests e pushes para `main`;
+- o deploy é feito pela integração da Vercel com o GitHub, que cria preview para pull requests e publica em produção a cada push para `main`.
 
 Configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` diretamente nas variáveis de ambiente da Vercel, para Development, Preview e Production.
 
@@ -155,7 +147,7 @@ turso db show flow-cyber
 turso db tokens create flow-cyber
 ```
 
-Depois, conecte o repositório GitHub à Vercel ou mantenha o deploy automatizado pelo workflow. Pushes em `main` acionam validação e deploy de produção; pull requests acionam validação e preview.
+Depois, conecte o repositório GitHub à Vercel.
 
 ## Comandos disponíveis
 
@@ -198,7 +190,7 @@ Principais endpoints disponíveis:
 | `PATCH` | `/api/researches/:id` | Atualizar pesquisa |
 | `DELETE` | `/api/researches/:id` | Excluir pesquisa |
 | `GET`, `POST` | `/api/mind-maps/boards/:boardId` | Listar ou criar mapas |
-| `PUT`, `DELETE` | `/api/mind-maps/:id` | Salvar ou excluir mapa |
+| `PUT`, `PATCH`, `DELETE` | `/api/mind-maps/:id` | Salvar, renomear ou excluir mapa |
 | `GET` | `/api/researches/:researchId/activity` | Consultar comentários e anexos |
 | `POST` | `/api/researches/:researchId/comments` | Adicionar comentário |
 | `DELETE` | `/api/researches/comments/:commentId` | Remover comentário |
