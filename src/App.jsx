@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { GlobalStyle } from './styles/globalStyles'
 import { KanbanBoard } from './components/KanbanBoard'
+import { KanbanFilters } from './components/KanbanFilters'
+import { EMPTY_FILTERS, filterResearches } from './utils/researchFilters'
 import { ResearchModal } from './components/ResearchModal'
 import { useResearches } from './hooks/useResearches'
 import { useBoards } from './hooks/useBoards'
@@ -28,7 +30,7 @@ import {
   TitleRow,
 } from './styles/appStyles'
 
-export default function App() {
+export default function App({ onLogout }) {
   const [modalCard, setModalCard] = useState(undefined)
   const [modalOpen, setModalOpen] = useState(false)
   const [activeView, setActiveView] = useState('kanban')
@@ -36,6 +38,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [boardFilters, setBoardFilters] = useState({ boardId: null, values: EMPTY_FILTERS })
   const [notifications, setNotifications] = useState([
     {
       id: 1,
@@ -58,6 +61,14 @@ export default function App() {
         .includes(query),
     )
   }, [researches, searchQuery])
+
+  // Os filtros valem só para o quadro em que foram escolhidos.
+  const filters = boardFilters.boardId === activeBoardId ? boardFilters.values : EMPTY_FILTERS
+  const visibleResearches = filterResearches(researches, filters)
+
+  function changeFilter(key, value) {
+    setBoardFilters({ boardId: activeBoardId, values: { ...filters, [key]: value } })
+  }
 
   const unreadCount = notifications.filter((notification) => !notification.read).length
 
@@ -190,6 +201,10 @@ export default function App() {
               {unreadCount > 0 && <NotificationBadge>{unreadCount > 99 ? '99+' : unreadCount}</NotificationBadge>}
               <NavLabel>Notificações</NavLabel>
             </NavButton>
+            <NavButton type="button" aria-label="Sair" onClick={onLogout}>
+              ⏻
+              <NavLabel>Sair</NavLabel>
+            </NavButton>
           </SideActions>
           <Avatar title="Workspace pessoal">P</Avatar>
         </SideNav>
@@ -220,16 +235,25 @@ export default function App() {
           ) : activeView === 'notes' ? (
             <NotesBoard boardId={activeBoardId} />
           ) : (
-            <KanbanBoard
-              researches={researches}
-              onOpen={openEditModal}
-              onMove={handleMove}
-              onDelete={async (card) => {
-                if (!window.confirm(`Excluir a pesquisa "${card.title}"?`)) return
-                await removeResearch(card.id)
-                addNotification('Pesquisa excluída', `${card.title} foi removida do quadro.`)
-              }}
-            />
+            <>
+              <KanbanFilters
+                researches={researches}
+                filters={filters}
+                visibleCount={visibleResearches.length}
+                onChange={changeFilter}
+                onClear={() => setBoardFilters({ boardId: activeBoardId, values: EMPTY_FILTERS })}
+              />
+              <KanbanBoard
+                researches={visibleResearches}
+                onOpen={openEditModal}
+                onMove={handleMove}
+                onDelete={async (card) => {
+                  if (!window.confirm(`Excluir a pesquisa "${card.title}"?`)) return
+                  await removeResearch(card.id)
+                  addNotification('Pesquisa excluída', `${card.title} foi removida do quadro.`)
+                }}
+              />
+            </>
           )}
         </Content>
         {modalOpen && (

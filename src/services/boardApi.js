@@ -1,5 +1,7 @@
+import { apiFetch } from './apiFetch'
+
 async function request(url, options = {}) {
-  const response = await fetch(url, {
+  const response = await apiFetch(url, {
     ...options,
     headers: options.headers || {},
   })

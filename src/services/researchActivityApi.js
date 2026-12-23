@@ -1,5 +1,7 @@
+import { apiFetch } from './apiFetch'
+
 async function request(url, options = {}) {
-  const response = await fetch(url, options)
+  const response = await apiFetch(url, options)
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     throw new Error(body.error || 'Erro na atividade da pesquisa.')

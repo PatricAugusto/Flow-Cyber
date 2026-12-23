@@ -17,6 +17,7 @@ A ideia central é reunir em um único fluxo:
 - Criar, editar, mover e excluir pesquisas;
 - Definir responsável, prioridade, prazo e tags;
 - Arrastar cards entre as etapas do Kanban;
+- Filtrar o Kanban por prioridade, responsável, tag e prazo;
 - Criar e alternar entre quadros;
 - Criar mapas mentais com nós, conexões, detalhes e diversos mapas por quadro;
 - Criar notas rápidas no estilo post-it com título, texto e cores;
@@ -86,6 +87,22 @@ FRONTEND_URL=http://localhost:5173
 - `FRONTEND_URL`: origem autorizada pelo CORS para a interface web.
 
 O frontend usa o proxy do Vite para encaminhar requisições `/api` à porta `3001`.
+
+## Login
+
+A API exige login. O usuário único é definido por três variáveis, no `.env` local e nas variáveis de ambiente da Vercel:
+
+- `AUTH_USERNAME`: nome de usuário;
+- `AUTH_PASSWORD_HASH`: hash da senha, no formato `salt:hash`;
+- `AUTH_SECRET`: texto aleatório que assina a sessão.
+
+Para gerar o hash e o segredo (troque `SUA_SENHA`):
+
+```bash
+node -e "const c=require('crypto');const s=c.randomBytes(16).toString('hex');console.log('AUTH_PASSWORD_HASH='+s+':'+c.scryptSync(process.argv[1],s,64).toString('hex'));console.log('AUTH_SECRET='+c.randomBytes(32).toString('hex'))" 'SUA_SENHA'
+```
+
+Sem as três variáveis, a API recusa o acesso aos dados. A sessão dura 7 dias.
 
 ## Dados locais
 

@@ -2,6 +2,7 @@ import { researchController } from './controllers/researchController.js'
 import { boardController } from './controllers/boardController.js'
 import { mindMapController } from './controllers/mindMapController.js'
 import multer from 'multer'
+import { authController } from './auth.js'
 import { researchActivityController } from './controllers/researchActivityController.js'
 import { noteController } from './controllers/noteController.js'
 
@@ -24,6 +25,10 @@ export function registerRoutes(app) {
   app.get('/api/health', (_request, response) => {
     response.json({ status: 'ok' })
   })
+
+  app.post('/api/auth/login', authController.login)
+  app.post('/api/auth/logout', authController.logout)
+  app.get('/api/auth/me', authController.session)
 
   app.get('/api/researches', researchController.list)
   app.post('/api/researches', researchController.create)
