@@ -78,6 +78,9 @@ const Confirmation = styled.div`
 const ConfirmationText = styled.p`
   margin: 8px 0 20px; color: #98a2b3; font-size: 13px; line-height: 1.5;
 `
+const ConfirmationError = styled.p`
+  margin: -8px 0 16px; color: #ff7d7d; font-size: 13px;
+`
 const ConfirmationActions = styled.div`
   display: flex; justify-content: flex-end; gap: 10px;
 `
@@ -94,6 +97,7 @@ export function BoardDrawer({ boards, activeBoardId, onSelect, onCreate, onDelet
   const [description, setDescription] = useState('')
   const [boardToDelete, setBoardToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
 
   useEffect(() => {
     function closeOnEscape(event) {
@@ -114,9 +118,12 @@ export function BoardDrawer({ boards, activeBoardId, onSelect, onCreate, onDelet
   async function confirmDelete() {
     if (!boardToDelete) return
     setDeleting(true)
+    setDeleteError(null)
     try {
       await onDelete(boardToDelete.id)
       setBoardToDelete(null)
+    } catch (error) {
+      setDeleteError(error.message)
     } finally {
       setDeleting(false)
     }
@@ -148,7 +155,10 @@ export function BoardDrawer({ boards, activeBoardId, onSelect, onCreate, onDelet
               <DeleteButton
                 type="button"
                 aria-label={`Excluir quadro ${board.name}`}
-                onClick={() => setBoardToDelete(board)}
+                onClick={() => {
+                  setDeleteError(null)
+                  setBoardToDelete(board)
+                }}
               >
                 ×
               </DeleteButton>
@@ -180,6 +190,7 @@ export function BoardDrawer({ boards, activeBoardId, onSelect, onCreate, onDelet
             <ConfirmationText>
               O quadro <strong>{boardToDelete.name}</strong> e todas as pesquisas vinculadas serão excluídos permanentemente.
             </ConfirmationText>
+            {deleteError && <ConfirmationError role="alert">{deleteError}</ConfirmationError>}
             <ConfirmationActions>
               <CancelButton type="button" onClick={() => setBoardToDelete(null)}>Cancelar</CancelButton>
               <ConfirmDeleteButton type="button" disabled={deleting} onClick={confirmDelete}>
