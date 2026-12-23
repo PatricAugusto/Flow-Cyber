@@ -64,6 +64,17 @@ CREATE TABLE IF NOT EXISTS notes (
   FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS dossiers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  board_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  template TEXT NOT NULL DEFAULT 'blank',
+  content TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE
+);
+
 INSERT INTO boards (name, description)
 SELECT 'Quadro principal', 'Pesquisas gerais de cibersegurança'
 WHERE NOT EXISTS (SELECT 1 FROM boards);

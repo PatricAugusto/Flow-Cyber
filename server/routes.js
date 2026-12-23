@@ -2,6 +2,7 @@ import { researchController } from './controllers/researchController.js'
 import { boardController } from './controllers/boardController.js'
 import { mindMapController } from './controllers/mindMapController.js'
 import multer from 'multer'
+import { dossierController } from './controllers/dossierController.js'
 import { authController } from './auth.js'
 import { researchActivityController } from './controllers/researchActivityController.js'
 import { noteController } from './controllers/noteController.js'
@@ -38,6 +39,11 @@ export function registerRoutes(app) {
   app.get('/api/boards', boardController.list)
   app.post('/api/boards', boardController.create)
   app.delete('/api/boards/:id', boardController.remove)
+
+  app.get('/api/dossiers', dossierController.list)
+  app.post('/api/dossiers', dossierController.create)
+  app.put('/api/dossiers/:id', dossierController.save)
+  app.delete('/api/dossiers/:id', dossierController.remove)
 
   app.get('/api/notes', noteController.list)
   app.post('/api/notes', noteController.create)

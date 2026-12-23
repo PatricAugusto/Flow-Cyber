@@ -20,6 +20,7 @@ A ideia central é reunir em um único fluxo:
 - Filtrar o Kanban por prioridade, responsável, tag e prazo;
 - Criar e alternar entre quadros;
 - Criar mapas mentais com nós, conexões, detalhes e diversos mapas por quadro;
+- Montar dossiês de estudo a partir de modelos (tema, vulnerabilidade, incidente, phishing), com trilha visual, modo leitura e progresso por cartão;
 - Criar notas rápidas no estilo post-it com título, texto e cores;
 - Adicionar comentários e anexar arquivos de até 10 MB;
 - Baixar e remover anexos;

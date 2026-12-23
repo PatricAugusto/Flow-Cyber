@@ -12,6 +12,7 @@ import { NotificationPanel } from './components/NotificationPanel'
 import { FluidBackground } from './components/FluidBackground'
 import { MindMap } from './components/MindMap'
 import { NotesBoard } from './components/NotesBoard'
+import { DossierView } from './components/dossier/DossierView'
 import {
   AddButton,
   Avatar,
@@ -178,6 +179,15 @@ export default function App({ onLogout }) {
             </NavButton>
             <NavButton
               type="button"
+              aria-label="Dossiês"
+              aria-pressed={activeView === 'dossiers'}
+              onClick={() => setActiveView('dossiers')}
+            >
+              ❖
+              <NavLabel>Dossiês</NavLabel>
+            </NavButton>
+            <NavButton
+              type="button"
               aria-label="Bloco de notas"
               aria-pressed={activeView === 'notes'}
               onClick={() => setActiveView('notes')}
@@ -225,7 +235,9 @@ export default function App({ onLogout }) {
                   ? 'Pesquisas'
                   : activeView === 'mindmap'
                     ? 'Mapa mental'
-                    : 'Bloco de notas'}
+                    : activeView === 'dossiers'
+                      ? 'Dossiês'
+                      : 'Bloco de notas'}
               </Title>
               <Subtitle>
                 {boards.find((board) => board.id === activeBoardId)?.name || 'Organize e acompanhe as iniciativas de cibersegurança.'}
@@ -241,6 +253,8 @@ export default function App({ onLogout }) {
             <Subtitle>Carregando pesquisas...</Subtitle>
           ) : activeView === 'mindmap' ? (
             <MindMap boardId={activeBoardId} />
+          ) : activeView === 'dossiers' ? (
+            <DossierView key={activeBoardId} boardId={activeBoardId} />
           ) : activeView === 'notes' ? (
             <NotesBoard boardId={activeBoardId} />
           ) : (

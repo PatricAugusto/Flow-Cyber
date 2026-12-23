@@ -90,6 +90,19 @@ export async function initializeDatabase() {
       )
     `)
 
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS dossiers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        board_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        template TEXT NOT NULL DEFAULT 'blank',
+        content TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE
+      )
+    `)
+
     const researchColumns = await db.execute('PRAGMA table_info(researches)')
     if (!researchColumns.rows.some((column) => column.name === 'board_id')) {
       await db.execute('ALTER TABLE researches ADD COLUMN board_id INTEGER')

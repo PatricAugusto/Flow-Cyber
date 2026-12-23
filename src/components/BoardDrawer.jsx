@@ -188,7 +188,7 @@ export function BoardDrawer({ boards, activeBoardId, onSelect, onCreate, onDelet
           <Confirmation role="alertdialog" aria-modal="true" aria-labelledby="delete-board-title">
             <Title id="delete-board-title">Excluir quadro?</Title>
             <ConfirmationText>
-              O quadro <strong>{boardToDelete.name}</strong> e todas as pesquisas vinculadas serão excluídos permanentemente.
+              O quadro <strong>{boardToDelete.name}</strong> e tudo o que está nele (pesquisas, mapas mentais, notas e dossiês) serão excluídos permanentemente.
             </ConfirmationText>
             {deleteError && <ConfirmationError role="alert">{deleteError}</ConfirmationError>}
             <ConfirmationActions>
