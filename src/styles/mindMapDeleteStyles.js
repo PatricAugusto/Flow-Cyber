@@ -20,6 +20,21 @@ export const DeleteDialog = styled.section`
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
 `
 
+export const RenameDialog = styled(DeleteDialog)`
+  border-color: ${({ theme }) => theme.colors.line.strong};
+`
+
+export const RenameInput = styled.input`
+  width: 100%;
+  height: 40px;
+  margin-bottom: 16px;
+  padding: 0 12px;
+  border: 1px solid ${({ theme }) => theme.colors.line.strong};
+  border-radius: 8px;
+  background: ${({ theme }) => theme.colors.bg.elevated};
+  color: ${({ theme }) => theme.colors.text.primary};
+`
+
 export const DeleteTitle = styled.h2`
   margin: 0 0 8px;
   color: ${({ theme }) => theme.colors.text.strong};

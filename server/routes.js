@@ -53,6 +53,7 @@ export function registerRoutes(app) {
   app.get('/api/mind-maps/boards/:boardId', mindMapController.list)
   app.post('/api/mind-maps/boards/:boardId', mindMapController.create)
   app.put('/api/mind-maps/:id', mindMapController.save)
+  app.patch('/api/mind-maps/:id', mindMapController.rename)
   app.delete('/api/mind-maps/:id', mindMapController.remove)
 
   app.get('/api/researches/:researchId/activity', researchActivityController.list)

@@ -41,6 +41,14 @@ export const mindMapRepository = {
     return this.findById(id)
   },
 
+  async rename(id, name) {
+    await run(
+      'UPDATE mind_maps SET name = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [name, id],
+    )
+    return this.findById(id)
+  },
+
   async delete(id) {
     const result = await run('DELETE FROM mind_maps WHERE id = ?', [id])
     return result.changes > 0

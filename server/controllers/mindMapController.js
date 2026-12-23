@@ -36,6 +36,18 @@ export const mindMapController = {
     }
   },
 
+  async rename(request, response, next) {
+    try {
+      const name = request.body.name?.trim()
+      if (!name) return response.status(400).json({ error: 'O nome do mapa é obrigatório.' })
+      const renamed = await mindMapRepository.rename(Number(request.params.id), name)
+      if (!renamed) return response.status(404).json({ error: 'Mapa mental não encontrado.' })
+      response.json(renamed)
+    } catch (error) {
+      next(error)
+    }
+  },
+
   async remove(request, response, next) {
     try {
       const deleted = await mindMapRepository.delete(Number(request.params.id))

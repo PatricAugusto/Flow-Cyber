@@ -33,6 +33,14 @@ export function saveMindMap(mapId, content) {
   })
 }
 
+export function renameMindMap(mapId, name) {
+  return request(`/api/mind-maps/${mapId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+}
+
 export function deleteMindMap(mapId) {
   return request(`/api/mind-maps/${mapId}`, { method: 'DELETE' })
 }

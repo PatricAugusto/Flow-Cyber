@@ -22,6 +22,7 @@ export function MindMap({ boardId }) {
     activeMapId,
     setActiveMapId,
     addMap,
+    renameMap,
     removeMap,
     nodes,
     edges,
@@ -314,6 +315,7 @@ export function MindMap({ boardId }) {
         newMapName={newMapName}
         onNewMapNameChange={setNewMapName}
         onCreate={(name) => addMap(name)}
+        onRename={(name) => renameMap(activeMapId, name)}
         onDelete={() => removeMap(activeMapId)}
       />
       <MindMapInspector

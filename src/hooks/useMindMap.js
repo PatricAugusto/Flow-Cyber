@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createMindMap, deleteMindMap, getMindMaps, saveMindMap } from '../services/mindMapApi'
+import { createMindMap, deleteMindMap, getMindMaps, renameMindMap, saveMindMap } from '../services/mindMapApi'
 
 export function useMindMap(boardId) {
   const [maps, setMaps] = useState([])
@@ -113,6 +113,15 @@ export function useMindMap(boardId) {
     return created
   }
 
+  async function renameMap(id, name) {
+    const renamed = await renameMindMap(id, name)
+    // Só o nome é atualizado: o conteúdo local pode ter edições ainda não salvas.
+    setMaps((current) => current.map((map) =>
+      map.id === id ? { ...map, name: renamed.name } : map,
+    ))
+    setError(null)
+  }
+
   async function removeMap(id) {
     if (maps.length <= 1) {
       throw new Error('É necessário manter pelo menos um mapa mental.')
@@ -131,5 +140,5 @@ export function useMindMap(boardId) {
     }
   }
 
-  return { maps, activeMapId, setActiveMapId, addMap, removeMap, removeNode, nodes, edges, setNodes: updateNodes, setEdges: updateEdges, updateContent, loading, error }
+  return { maps, activeMapId, setActiveMapId, addMap, renameMap, removeMap, removeNode, nodes, edges, setNodes: updateNodes, setEdges: updateEdges, updateContent, loading, error }
 }
